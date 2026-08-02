@@ -1,20 +1,50 @@
 version: '3.8'
 
 services:
-  hybridcredit-risk-engine:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: hybridcredit_llm_app
-    ports:
-      - "5000:5000"
+  db:
+    image: postgres:15-alpine
+    container_name: hybridcredit_postgres
     environment:
-      - FLASK_ENV=production
-      - PORT=5000
-      - PYTHONUNBUFFERED=1
+      POSTGRES_DB: hybridcredit_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+
+  fastapi_engine:
+    build:
+      context: ./fastapi_engine
+      dockerfile: Dockerfile
+    container_name: hybridcredit_fastapi
+    ports:
+      - "8001:8000"
+    volumes:
+      # Mount shared ML models and logic
+      - ./src:/app/src
+      - ./output:/app/output
+    restart: unless-stopped
+
+  django_web:
+    build:
+      context: ./django_backend
+      dockerfile: Dockerfile
+    container_name: hybridcredit_django
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_NAME=hybridcredit_db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_HOST=db
+      - DB_PORT=5432
+      - FASTAPI_URL=http://fastapi_engine:8000
+    depends_on:
+      - db
+      - fastapi_engine
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

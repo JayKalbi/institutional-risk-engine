@@ -45,7 +45,8 @@ Traditional commercial banking risk assessment suffers from a fundamental dichot
 
 ```mermaid
 flowchart TD
-    UI["💻 Frontend Web Portal (Multi-Page Glassmorphism SPA)"] -->|REST API POST| API["⚙️ Flask REST Microservice (Port 5000)"]
+    UI["💻 Django Frontend Web Portal (Port 8001)"] -->|REST API POST| API["⚙️ FastAPI Microservice (Port 8000)"]
+    DB[(🐘 PostgreSQL Database)] --> UI
 
     subgraph Engines["Quantitative & Compliance Engines"]
         API --> QUANT["📊 LightGBM Risk Engine (PD & LGD Calculation)"]
@@ -182,14 +183,18 @@ $$\text{Disparate Impact Ratio} = \frac{\text{Approval Rate}_{\text{Protected Co
 
 ```text
 institutional-risk-engine/
-├── Dockerfile                   # Multi-stage Docker production build
-├── docker-compose.yml           # Single-command container deployment
-├── cloud_deployment_guide.md    # 100% Free Render.com student deployment guide
-├── requirements-web.txt         # Pinned lightweight web dependencies
-├── flask-app/                   # Multi-page Flask web application
-│   ├── app.py                   # REST API router & SHAP integration
+├── docker-compose.yml           # Multi-container orchestration (Django, FastAPI, Postgres)
+├── django_backend/              # Django Frontend Web Portal
+│   ├── Dockerfile               # Django Docker production build
+│   ├── core/                    # Django project settings
+│   ├── loans/                   # Django views & API proxy logic
 │   ├── static/                  # Glassmorphism CSS & async JavaScript
 │   └── templates/               # Responsive HTML Jinja templates
+├── fastapi_engine/              # FastAPI AI Microservice Engine
+│   ├── Dockerfile               # FastAPI Docker production build
+│   ├── main.py                  # Core inference API
+│   ├── schemas.py               # Pydantic data validation schemas
+│   └── requirements.txt         # Data science & ML dependencies
 ├── h100_deployment_kit/         # H100 GPU fine-tuning & inference kit
 │   ├── train_h100.py            # QLoRA bfloat16 training script
 │   ├── serve_h100.sh            # vLLM tensor-parallel inference script
@@ -217,27 +222,34 @@ institutional-risk-engine/
 git clone https://github.com/JayKalbi/institutional-risk-engine.git
 cd institutional-risk-engine
 
-# 2. Create & activate Python virtual environment
-python -m venv credit-risk-env
-.\credit-risk-env\Scripts\activate
+# 2. Launch FastAPI Engine
+cd fastapi_engine
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+# Available at http://127.0.0.1:8000/docs
 
-# 3. Install required dependencies
-pip install -r requirements-web.txt
-
-# 4. Launch Flask application
-python flask-app/app.py
+# 3. Launch Django Frontend (in new terminal)
+cd ../django_backend
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver 8001
 ```
-Open browser at `http://127.0.0.1:5000`.
+Open browser at `http://127.0.0.1:8001`.
 
 ---
 
-### 2. Docker Container Deployment
+### 2. Docker Container Deployment (Recommended)
 
 ```bash
-# Build and launch single-command container
-docker compose up --build -d
+# Build and launch decoupled microservices (Django, FastAPI, Postgres)
+docker-compose up --build -d
 ```
-Access terminal at `http://localhost:5000`.
+Access Django UI at `http://localhost:5000`.
+Access FastAPI Swagger UI at `http://localhost:8000/docs`.
 
 ---
 
