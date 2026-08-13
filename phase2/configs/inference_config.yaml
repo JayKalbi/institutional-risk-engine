@@ -1,0 +1,15 @@
+inference:
+  temperature: 0.0
+  seed: 42
+  top_p: 1.0
+  top_k: -1
+  max_new_tokens: 1024
+  model_revision: "main"
+  tokenizer_revision: "main"
+  backend: "mock" # Explicit mock-only execution lock. Must be set to 'vllm' manually when authorized.
+
+judge:
+  model_id: "gpt-4o"
+  model_version: "2024-05-13"
+  temperature: 0.0
+  max_new_tokens: 512

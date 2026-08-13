@@ -1,0 +1,56 @@
+s1_single: |
+  You are an expert underwriter. Analyze the provided information to write a final credit memo.
+  
+  Macro Context:
+  {{ macro_context }}
+  
+  Loan Features:
+  {{ loan_features }}
+  
+  Generate the final credit memo.
+
+s2_single: |
+  You are an expert underwriter. Analyze the provided information to write a final credit memo.
+  
+  Macro Context:
+  {{ macro_context }}
+  
+  Loan Features:
+  {{ loan_features }}
+  
+  Predictive Evidence:
+  PD: {{ evidence.calibrated_pd }}
+  Top Factors: {{ evidence.top_shap_features }}
+  
+  Generate the final credit memo.
+
+s3_fact_structurer: |
+  Extract facts from context.
+  Macro Context:
+  {{ macro_context }}
+  Loan Features:
+  {{ loan_features }}
+
+s4_fact_structurer: |
+  Extract facts from context.
+  Macro Context:
+  {{ macro_context }}
+  Loan Features:
+  {{ loan_features }}
+  Predictive Evidence:
+  PD: {{ evidence.calibrated_pd }}
+  Top Factors: {{ evidence.top_shap_features }}
+
+s_underwriter: |
+  Underwrite based on structured facts:
+  {{ fact_structurer_out }}
+
+s_reviewer: |
+  Critique underwriter assessment:
+  {{ underwriter_out }}
+
+s_synthesizer: |
+  Compile final credit memo based on:
+  Facts: {{ fact_structurer_out }}
+  Underwriting: {{ underwriter_out }}
+  Review: {{ reviewer_out }}

@@ -4,7 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
 build/
 develop-eggs/
 dist/
@@ -24,27 +23,72 @@ var/
 venv/
 .venv/
 env/
-.env
+ENV/
 credit-risk-env/
 
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+
 # Jupyter Notebook
-.ipynb_checkpoints
+.ipynb_checkpoints/
 
 # Machine Learning / Data
-models/
-data/
+models/*
+data/raw/*
+data/processed/*
 *.npy
 *.joblib
 *.pt
+*.pth
+*.ckpt
 *.bin
 *.h5
+*.safetensors
+*.gguf
 results/
 figures/
 wandb/
 
+# Datasets
+*.csv
+*.csv.gz
+*.parquet
+
+# Hugging Face
+.cache/
+.cache/huggingface/
+huggingface_cache/
+transformers_cache/
+
+# Generated experiment outputs
+artifacts/generated/
+phase2/artifacts/runtime/
+phase2/artifacts/raw_outputs/
+
+# Logs
+*.log
+logs/
+
 # Specific files
 HMDA_year_2025.csv
-*.log
 output/
 research-paper/
 *.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary
+tmp/
+temp/

@@ -7,12 +7,19 @@ import pandas as pd
 from scipy.stats import norm
 
 class MacroeconomicStressEngine:
-    def __init__(self, asset_correlation=0.15):
+    def __init__(self):
         """
-        Initialize Vasicek Credit Risk Model.
-        :param asset_correlation: Rho (Asset correlation factor under Basel III guidelines, default 0.15)
+        Initialize Vasicek Credit Risk Model using Basel III IRB asset correlation formula.
         """
-        self.rho = asset_correlation
+        pass
+        
+    def _calculate_rho(self, pd_val):
+        """
+        Calculate Basel III IRB Asset Correlation (Rho) dynamically based on PD.
+        """
+        pd_val = np.clip(pd_val, 0.0001, 0.9999)
+        term = (1.0 - np.exp(-50.0 * pd_val)) / (1.0 - np.exp(-50.0))
+        return 0.12 * term + 0.24 * (1.0 - term)
         
     def vasicek_conditional_pd(self, baseline_pd, macro_factor_z):
         """
@@ -21,12 +28,12 @@ class MacroeconomicStressEngine:
         PD(Z) = N( (N^{-1}(PD_0) - sqrt(rho) * Z) / sqrt(1 - rho) )
         where Z < 0 represents macroeconomic recession/shock.
         """
-        # Clamp baseline PD to avoid numerical errors
         pd_0 = np.clip(baseline_pd, 0.0001, 0.9999)
+        rho = self._calculate_rho(pd_0)
         inv_pd_0 = norm.ppf(pd_0)
         
-        num = inv_pd_0 - np.sqrt(self.rho) * macro_factor_z
-        den = np.sqrt(1.0 - self.rho)
+        num = inv_pd_0 - np.sqrt(rho) * macro_factor_z
+        den = np.sqrt(1.0 - rho)
         
         stressed_pd = norm.cdf(num / den)
         return float(np.clip(stressed_pd, 0.0001, 0.9999))

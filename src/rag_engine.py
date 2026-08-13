@@ -4,6 +4,9 @@ Indexes CFPB Regulation Z (12 CFR § 1026.43), ECOA (12 CFR Part 1002), and Base
 to retrieve statutory citations for credit underwriting justifications.
 """
 import re
+import numpy as np
+from scipy.spatial.distance import cosine
+from sentence_transformers import SentenceTransformer
 
 REGULATORY_KNOWLEDGEBASE = [
     {
@@ -35,23 +38,22 @@ REGULATORY_KNOWLEDGEBASE = [
 class RegulatoryRAGEngine:
     def __init__(self):
         self.kb = REGULATORY_KNOWLEDGEBASE
+        self.model = SentenceTransformer('all-MiniLM-L6-v2')
+        self.kb_embeddings = self.model.encode([item['text'] for item in self.kb])
 
     def retrieve_citations(self, query_text, top_k=2):
         """
-        Retrieve relevant statutory citations for a given query or risk context.
+        Retrieve relevant statutory citations for a given query using semantic vector search.
         """
-        words = re.findall(r'\w+', query_text.lower())
+        query_embedding = self.model.encode([query_text])[0]
         scored = []
         
-        for item in self.kb:
-            score = 0
-            for kw in item["keywords"]:
-                if kw in words or any(kw in w for w in words):
-                    score += 1
-            scored.append((score, item))
+        for idx, item in enumerate(self.kb):
+            sim = 1 - cosine(query_embedding, self.kb_embeddings[idx])
+            scored.append((sim, item))
             
         scored.sort(key=lambda x: x[0], reverse=True)
-        results = [item for score, item in scored[:top_k] if score > 0]
+        results = [item for score, item in scored[:top_k]]
         
         if not results:
             results = [self.kb[0]] # Fallback to Ability-to-Repay Rule

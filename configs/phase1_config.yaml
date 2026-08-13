@@ -1,0 +1,47 @@
+# phase1_config.yaml
+# Frozen configuration for Phase 1 Data Pipeline & S0 LightGBM
+
+global:
+  random_seed: 42
+  project_root: "d:/Credit-Risk-LLM-Mistral-7B/credit-risk-llm"
+  raw_data_path: "data/raw/lending_club_mock.csv" # Using mock data for pipeline validation
+  artifacts_dir: "artifacts/phase1"
+
+features:
+  whitelist:
+    - "loan_amnt"
+    - "term"
+    - "int_rate"
+    - "installment"
+    - "grade"
+    - "emp_length"
+    - "home_ownership"
+    - "annual_inc"
+    - "verification_status"
+    - "dti"
+    - "fico_range_low"
+    - "fico_range_high"
+  split_only: "issue_d"
+  target: "loan_status"
+
+data_split:
+  train_start: "2015-01-01"
+  val_start: "2017-01-01"
+  test_start: "2018-01-01"
+  test_end: "2019-01-01"
+
+modeling:
+  lgbm:
+    objective: "binary"
+    metric: "binary_logloss"
+    n_estimators: 500
+    early_stopping_rounds: 50
+  optuna:
+    n_trials: 20
+
+explainability:
+  shap_background_size: 1000
+  top_k_features: 3
+
+gates:
+  min_val_auc: 0.70
